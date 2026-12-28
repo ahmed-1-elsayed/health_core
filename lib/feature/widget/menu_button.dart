@@ -1,8 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import 'package:health_care_app/core/helper/app_colors.dart';
+import 'package:health_care_app/core/helper/app_motion.dart';
+import 'package:health_care_app/core/helper/app_text.dart';
+import 'package:health_care_app/feature/Screens/settings/view.dart';
 import 'package:health_care_app/feature/auth/cubit/auth_cubit.dart';
 import 'package:health_care_app/feature/auth/sign_in/view.dart';
 
@@ -11,9 +15,23 @@ class MenuButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton(
-      icon: const Icon(Icons.menu_rounded, size: 30, color: AppColors.primary),
-      onPressed: () => _showAccountSheet(context),
+    return PressScale(
+      child: IconButton(
+        constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+        style: IconButton.styleFrom(
+          backgroundColor: AppColors.white,
+          side: const BorderSide(color: AppColors.border),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+        icon: const Icon(
+          Icons.menu_rounded,
+          size: 24,
+          color: AppColors.primary,
+        ),
+        onPressed: () => _showAccountSheet(context),
+      ),
     );
   }
 
@@ -22,42 +40,60 @@ class MenuButton extends StatelessWidget {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      backgroundColor: AppColors.white,
       showDragHandle: true,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (_) {
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+          child: SingleChildScrollView(
+            padding: EdgeInsetsDirectional.fromSTEB(
+              20,
+              4,
+              20,
+              20 + MediaQuery.viewInsetsOf(context).bottom,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  "Account",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                Text(
+                  'menuAccount'.tr(),
+                  style: AppTextStyles.headlineSmall.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 22,
+                  ),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
-                CircleAvatar(
-                  radius: 35,
-                  backgroundColor: AppColors.secondary,
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    color: AppColors.tertiary,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.lightGreen, width: 2),
+                  ),
                   child: const Icon(
-                    Icons.person,
+                    Icons.person_rounded,
                     color: AppColors.primary,
-                    size: 35,
+                    size: 36,
                   ),
                 ),
 
                 const SizedBox(height: 12),
 
                 Text(
-                  user?.displayName ?? "User",
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                  user?.displayName?.trim().isNotEmpty == true
+                      ? user!.displayName!.trim()
+                      : 'user'.tr(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodyLarge.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.black,
                   ),
                 ),
 
@@ -65,47 +101,163 @@ class MenuButton extends StatelessWidget {
 
                 Text(
                   user?.email ?? "",
-                  style: const TextStyle(color: AppColors.grey),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.grey,
+                  ),
                 ),
 
-                const SizedBox(height: 28),
+                const SizedBox(height: 24),
 
-                ListTile(
-                  leading: Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.red.shade50,
-                      shape: BoxShape.circle,
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.background,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: AppColors.border),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(24),
+                    child: Material(
+                      color: AppColors.transparent,
+                      child: Column(
+                        children: [
+                          PressScale(
+                            child: ListTile(
+                              minTileHeight: 60,
+                              contentPadding:
+                                  const EdgeInsetsDirectional.symmetric(
+                                    horizontal: 16,
+                                    vertical: 4,
+                                  ),
+                              leading: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.tertiary,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.settings_outlined,
+                                  color: AppColors.primary,
+                                  size: 22,
+                                ),
+                              ),
+                              title: Text(
+                                'settings'.tr(),
+                                style: AppTextStyles.labelMedium.copyWith(
+                                  color: AppColors.black,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: Text(
+                                'settingsSubtitle'.tr(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: AppColors.grey,
+                                ),
+                              ),
+                              trailing: const Icon(
+                                Icons.chevron_right_rounded,
+                                color: AppColors.grey,
+                              ),
+                              onTap: () {
+                                Navigator.pop(context);
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => const SettingsScreen(),
+                                  ),
+                                );
+                              },
+                            ),
+                          ),
+                          const Divider(
+                            height: 1,
+                            indent: 76,
+                            endIndent: 20,
+                            color: AppColors.border,
+                          ),
+                          PressScale(
+                            child: ListTile(
+                              minTileHeight: 60,
+                              contentPadding:
+                                  const EdgeInsetsDirectional.symmetric(
+                                    horizontal: 16,
+                                    vertical: 4,
+                                  ),
+                              leading: Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  color: AppColors.error.withValues(alpha: 0.1),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.logout_rounded,
+                                  color: AppColors.error,
+                                  size: 22,
+                                ),
+                              ),
+                              title: Text(
+                                'logout'.tr(),
+                                style: AppTextStyles.labelMedium.copyWith(
+                                  color: AppColors.error,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              subtitle: Text(
+                                'signOut'.tr(),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTextStyles.bodySmall.copyWith(
+                                  color: AppColors.grey,
+                                ),
+                              ),
+                              trailing: Icon(
+                                Icons.chevron_right_rounded,
+                                color: AppColors.error.withValues(alpha: 0.6),
+                              ),
+                              onTap: () {
+                                Navigator.pop(context);
+                                _showLogoutDialog(context);
+                              },
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                    child: const Icon(
-                      Icons.logout_rounded,
-                      color: AppColors.error,
+                  ),
+                ),
+
+                const SizedBox(height: 16),
+
+                PressScale(
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 52,
+                    child: OutlinedButton(
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppColors.border),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                      ),
+                      onPressed: () {
+                        Navigator.pop(context);
+                      },
+                      child: Text(
+                        'cancel'.tr(),
+                        style: AppTextStyles.labelMedium.copyWith(
+                          color: AppColors.hometext,
+                        ),
+                      ),
                     ),
                   ),
-                  title: const Text(
-                    "Logout",
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  subtitle: const Text("Sign out from your account"),
-                  onTap: () {
-                    Navigator.pop(context);
-                    _showLogoutDialog(context);
-                  },
                 ),
 
-                const SizedBox(height: 10),
-
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton(
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                    child: const Text("Cancel", style: TextStyle(color: AppColors.hometext)),
-                  ),
-                ),
-
-                const SizedBox(height: 10),
+                const SizedBox(height: 4),
               ],
             ),
           ),
@@ -118,18 +270,54 @@ class MenuButton extends StatelessWidget {
     final logout = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text("Logout"),
-        content: const Text("Are you sure you want to logout?"),
+        backgroundColor: AppColors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text(
+          'logout'.tr(),
+          style: AppTextStyles.headlineSmall.copyWith(
+            fontSize: 20,
+            color: AppColors.black,
+          ),
+        ),
+        content: Text(
+          'confirmLogout'.tr(),
+          style: AppTextStyles.bodyMedium.copyWith(color: AppColors.hometext),
+        ),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(
+              minimumSize: const Size(44, 44),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+            ),
             onPressed: () => Navigator.pop(context, false),
-            child: const Text("Cancel",style: TextStyle(color: AppColors.hometext)),
+            child: Text(
+              'cancel'.tr(),
+              style: AppTextStyles.labelMedium.copyWith(
+                color: AppColors.hometext,
+              ),
+            ),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(backgroundColor: AppColors.error),
-            onPressed: () => Navigator.pop(context, true),
-            child: const Text("Logout", style: TextStyle(color: AppColors.white)),
+          PressScale(
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.error,
+                foregroundColor: AppColors.white,
+                elevation: 0,
+                minimumSize: const Size(44, 44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(
+                'logout'.tr(),
+                style: AppTextStyles.labelLarge.copyWith(
+                  color: AppColors.white,
+                ),
+              ),
+            ),
           ),
         ],
       ),

@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/helper/app_colors.dart';
 import '../../core/helper/app_text.dart';
+
 class CustomTextField extends StatefulWidget {
   const CustomTextField({
     super.key,
@@ -67,15 +69,21 @@ class _CustomTextFieldState extends State<CustomTextField> {
       cursorColor: AppColors.primary,
       decoration: InputDecoration(
         hintText: widget.hintText,
-        hintStyle: AppTextStyles.hint,
+        hintStyle: AppTextStyles.hint.copyWith(color: AppColors.grey),
+        errorMaxLines: 2,
+        errorStyle: AppTextStyles.labelSmall.copyWith(color: AppColors.error),
 
         filled: true,
         fillColor: AppColors.field,
 
-        prefixIcon: Icon(widget.prefixIcon, color: AppColors.grey),
+        prefixIcon: Icon(widget.prefixIcon, color: AppColors.grey, size: 20),
 
         suffixIcon: widget.isPassword
             ? IconButton(
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                tooltip: _obscureText
+                    ? 'showPassword'.tr()
+                    : 'hidePassword'.tr(),
                 onPressed: () {
                   setState(() {
                     _obscureText = !_obscureText;
@@ -86,38 +94,44 @@ class _CustomTextFieldState extends State<CustomTextField> {
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,
                   color: AppColors.grey,
+                  size: 20,
                 ),
               )
             : null,
 
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.border, width: 1),
         ),
 
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide.none,
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.border, width: 1),
+        ),
+
+        disabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.border, width: 1),
         ),
 
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.secondary, width: 1.5),
         ),
 
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: const BorderSide(color: AppColors.error),
+          borderRadius: BorderRadius.circular(16),
+          borderSide: const BorderSide(color: AppColors.error, width: 1),
         ),
 
         focusedErrorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
 
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 18,
+          horizontal: 16,
+          vertical: 16,
         ),
       ),
     );

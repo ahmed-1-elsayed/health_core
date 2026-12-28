@@ -1,7 +1,8 @@
 import 'dart:io';
-
-import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:health_care_app/core/helper/app_colors.dart';
 import 'package:health_care_app/feature/Screens/chat/cubit/chat_cubit.dart';
 import 'package:health_care_app/feature/Screens/chat/cubit/chat_state.dart';
 import 'package:health_care_app/feature/widget/chat_input.dart';
@@ -18,11 +19,19 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final TextEditingController controller = TextEditingController();
+  final ScrollController messageScrollController = ScrollController();
   final ImagePicker imagePicker = ImagePicker();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    context.read<ChatCubit>().setResponseLanguage(context.locale.languageCode);
+  }
 
   @override
   void dispose() {
     controller.dispose();
+    messageScrollController.dispose();
     super.dispose();
   }
 
@@ -41,12 +50,12 @@ class _ChatScreenState extends State<ChatScreen> {
             children: [
               ListTile(
                 leading: const Icon(Icons.camera_alt_outlined),
-                title: const Text('Camera'),
+                title: Text('camera'.tr()),
                 onTap: () => Navigator.pop(context, ImageSource.camera),
               ),
               ListTile(
                 leading: const Icon(Icons.photo_library_outlined),
-                title: const Text('Gallery'),
+                title: Text('gallery'.tr()),
                 onTap: () => Navigator.pop(context, ImageSource.gallery),
               ),
             ],
@@ -71,7 +80,10 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
+      // The chat input applies the keyboard inset itself so the header and
+      // message list container are not resized by the Scaffold every frame.
+      resizeToAvoidBottomInset: false,
       body: SafeArea(
         child: Column(
           children: [
@@ -82,6 +94,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   return MessageList(
                     messages: state.messages,
                     isLoading: state.isLoading,
+                    scrollController: messageScrollController,
                   );
                 },
               ),

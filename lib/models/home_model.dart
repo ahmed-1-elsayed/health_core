@@ -27,12 +27,6 @@ class HomeData extends Equatable {
 
   double get caloriesProgress => (calories / targetCalories).clamp(0.0, 1.0);
 
-  double get proteinProgress => (protein / targetProtein).clamp(0.0, 1.0);
-
-  double get carbsProgress => (carbs / targetCarbs).clamp(0.0, 1.0);
-
-  double get fatProgress => (fat / targetFat).clamp(0.0, 1.0);
-
   @override
   List<Object> get props => [
     calories,

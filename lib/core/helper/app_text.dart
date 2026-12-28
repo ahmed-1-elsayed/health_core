@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
@@ -23,7 +23,7 @@ class AppTextStyles {
   );
 
   static TextStyle headlineSmall = GoogleFonts.beVietnamPro(
-    fontSize: 24,
+    fontSize: 20,
     fontWeight: FontWeight.w600,
     color: AppColors.black,
   );

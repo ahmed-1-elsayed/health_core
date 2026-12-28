@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   AppColors._();
@@ -13,15 +13,14 @@ class AppColors {
   // Extra Colors
   static const Color white = Colors.white;
   static const Color grey = Color(0xff7D7D7D);
-  static const Color border = Color(0xffE8E8E8);
-  static const Color field = Color(0xffF7F4F4);
+  static const Color border = Color(0xFFE3EAD9);
+  static const Color field = Color(0xFFF6F8F1);
   static const Color error = Color(0xffD32F2F);
-  static const Color success = Color(0xff4CAF50);
   static const Color smallfont = Color(0xff3B6D11);
-  static const Color shadow = Color(0x14000000);
+  static const Color shadow = Color(0x14275300);
   static const Color transparent = Colors.transparent;
   static const Color lightGreen = Color(0xFFB7F473);
-  static const Color background = Color(0xffF8F8F8);
+  static const Color middleGreen = Color(0xFF9CCB5F);
+  static const Color background = Color(0xFFF6F8F1);
   static const Color hometext = Color(0xff42493B);
-  static const Color chatinput = Color(0xffEAF3DE);
 }

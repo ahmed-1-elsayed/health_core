@@ -1,7 +1,10 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:health_care_app/core/helper/app_colors.dart';
+import 'package:health_care_app/core/helper/app_motion.dart';
+import 'package:health_care_app/core/helper/app_text.dart';
 
 class MealCard extends StatelessWidget {
   final String? imagePath;
@@ -27,81 +30,134 @@ class MealCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(18),
-            child: _MealImage(imagePath: imagePath),
-          ),
-          const SizedBox(height: 16),
-          Text(
-            name ?? 'Grilled Chicken Bowl',
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            summary ?? 'High protein - Balanced meal',
-            style: const TextStyle(color: Colors.grey, fontSize: 15),
-          ),
-          const SizedBox(height: 20),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: _NutritionItem(
-                  title: 'Calories',
-                  value: '${calories ?? 480}',
-                ),
+    return StaggeredFadeRise(
+      index: 0,
+      child: Container(
+        padding: const EdgeInsetsDirectional.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: AppColors.border),
+          boxShadow: const [
+            BoxShadow(
+              color: AppColors.shadow,
+              blurRadius: 14,
+              offset: Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: _MealImage(imagePath: imagePath),
+            ),
+            const SizedBox(height: 16),
+            Text(
+              name ?? 'mealFallbackName'.tr(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.headlineSmall,
+            ),
+            const SizedBox(height: 6),
+            Text(
+              summary ?? 'mealFallbackSummary'.tr(),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.bodySmall,
+            ),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 8,
+                vertical: 12,
               ),
-              Expanded(
-                child: _NutritionItem(
-                  title: 'Protein',
-                  value: '${protein ?? 42} g',
-                ),
+              decoration: BoxDecoration(
+                color: AppColors.tertiary,
+                borderRadius: BorderRadius.circular(16),
               ),
-              Expanded(
-                child: _NutritionItem(
-                  title: 'Carbs',
-                  value: '${carbs ?? 35} g',
-                ),
-              ),
-              Expanded(
-                child: _NutritionItem(title: 'Fat', value: '${fat ?? 12} g'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: Text(
-                healthScore == null
-                    ? 'View Details'
-                    : 'Health Score ${healthScore!.clamp(0, 10)}/10',
-                style: const TextStyle(color: Colors.white),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _NutritionItem(
+                      title: 'calories'.tr(),
+                      value: '${calories ?? 480}',
+                    ),
+                  ),
+                  _statDivider(),
+                  Expanded(
+                    child: _NutritionItem(
+                      title: 'protein'.tr(),
+                      value: '${protein ?? 42} g',
+                    ),
+                  ),
+                  _statDivider(),
+                  Expanded(
+                    child: _NutritionItem(
+                      title: 'carbs'.tr(),
+                      value: '${carbs ?? 35} g',
+                    ),
+                  ),
+                  _statDivider(),
+                  Expanded(
+                    child: _NutritionItem(
+                      title: 'fat'.tr(),
+                      value: '${fat ?? 12} g',
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsetsDirectional.symmetric(
+                horizontal: 12,
+                vertical: 8,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.lightGreen,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.eco_rounded,
+                    color: AppColors.primary,
+                    size: 17,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'healthScore'.tr(),
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '${healthScore?.clamp(0, 10) ?? '—'}/10',
+                    style: AppTextStyles.labelMedium.copyWith(
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
+
+  Widget _statDivider() => Container(
+    width: 1,
+    height: 30,
+    color: AppColors.white,
+    margin: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+  );
 }
 
 class _MealImage extends StatelessWidget {
@@ -117,16 +173,19 @@ class _MealImage extends StatelessWidget {
         height: 180,
         width: double.infinity,
         fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => _imagePlaceholder(),
       );
     }
 
-    return Container(
-      height: 180,
-      width: double.infinity,
-      color: Colors.grey.shade300,
-      child: const Icon(Icons.restaurant, size: 60, color: Colors.grey),
-    );
+    return _imagePlaceholder();
   }
+
+  Widget _imagePlaceholder() => Container(
+    height: 180,
+    width: double.infinity,
+    color: AppColors.field,
+    child: const Icon(Icons.restaurant, size: 56, color: AppColors.grey),
+  );
 }
 
 class _NutritionItem extends StatelessWidget {
@@ -141,10 +200,20 @@ class _NutritionItem extends StatelessWidget {
       children: [
         Text(
           value,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.bodyLarge.copyWith(
+            fontWeight: FontWeight.w700,
+            color: AppColors.primary,
+          ),
         ),
         const SizedBox(height: 4),
-        Text(title, style: const TextStyle(color: Colors.grey)),
+        Text(
+          title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.labelSmall,
+        ),
       ],
     );
   }

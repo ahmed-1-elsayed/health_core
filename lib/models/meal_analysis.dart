@@ -21,6 +21,26 @@ class MealAnalysis extends Equatable {
     required this.healthScore,
   });
 
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'summary': summary,
+    'calories': calories,
+    'protein': protein,
+    'carbs': carbs,
+    'fat': fat,
+    'healthScore': healthScore,
+  };
+
+  factory MealAnalysis.fromJson(Map<String, dynamic> json) => MealAnalysis(
+    name: json['name'] as String? ?? 'Meal',
+    summary: json['summary'] as String? ?? '',
+    calories: (json['calories'] as num?)?.round() ?? 0,
+    protein: (json['protein'] as num?)?.round() ?? 0,
+    carbs: (json['carbs'] as num?)?.round() ?? 0,
+    fat: (json['fat'] as num?)?.round() ?? 0,
+    healthScore: (json['healthScore'] as num?)?.round() ?? 0,
+  );
+
   factory MealAnalysis.fromGeminiText(String text) {
     final jsonText = _extractJson(text);
     final data = jsonDecode(jsonText) as Map<String, dynamic>;

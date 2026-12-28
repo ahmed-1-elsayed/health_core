@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:health_care_app/core/helper/app_colors.dart';
+import 'package:health_care_app/core/helper/app_text.dart';
 
 class NutritionCard extends StatelessWidget {
   final String title;
   final int current;
   final int target;
-  double get progress => (current / target).clamp(0.0, 1.0);
+  double get progress => target <= 0 ? 0.0 : (current / target).clamp(0.0, 1.0);
 
   int get percentage => (progress * 100).round();
 
@@ -20,81 +22,45 @@ class NutritionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsetsDirectional.all(12),
       decoration: BoxDecoration(
         color: AppColors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+        boxShadow: const [
           BoxShadow(
-            color: Colors.black.withValues(alpha: .05),
-            blurRadius: 15,
-            offset: const Offset(0, 6),
+            color: AppColors.shadow,
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
         ],
       ),
-      child: Row(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          //--------------------------------
-          // Progress Circle
-          //--------------------------------
-          SizedBox(
-            width: 70,
-            height: 70,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                SizedBox(
-                  width: 70,
-                  height: 70,
-                  child: CircularProgressIndicator(
-                    value: progress,
-                    strokeWidth: 8,
-                    backgroundColor: Colors.grey.shade200,
-                    color: AppColors.primary,
-                  ),
-                ),
-
-                Text(
-                  "$percentage%",
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
-              ],
+          Text(
+            title,
+            style: AppTextStyles.labelMedium.copyWith(color: AppColors.primary),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 10),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 7,
+              backgroundColor: AppColors.tertiary,
+              valueColor: const AlwaysStoppedAnimation(AppColors.secondary),
             ),
           ),
-
-          const SizedBox(width: 24),
-
-          //--------------------------------
-          // Text
-          //--------------------------------
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
-
-                const SizedBox(height: 8),
-
-                Text(
-                  "$current / ${target}g",
-                  style: const TextStyle(
-                    fontSize: 18,
-                    color: AppColors.secondary,
-                  ),
-                ),
-              ],
-            ),
+          const SizedBox(height: 8),
+          Text(
+            'gramsLeft'.tr(args: ['${(target - current).clamp(0, target)}']),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.labelSmall.copyWith(color: AppColors.hometext),
           ),
         ],
       ),

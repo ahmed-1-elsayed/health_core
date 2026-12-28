@@ -5,9 +5,11 @@ import '../services/auth_service.dart';
 import 'auth_state.dart';
 
 class AuthCubit extends Cubit<AuthState> {
-  AuthCubit() : super(AuthInitial());
+  AuthCubit({AuthService? authService})
+    : _authService = authService ?? AuthService(),
+      super(AuthInitial());
 
-  final AuthService _authService = AuthService();
+  final AuthService _authService;
 
   Future<void> signUp({required String email, required String password}) async {
     emit(AuthLoading());
@@ -24,7 +26,7 @@ class AuthCubit extends Cubit<AuthState> {
     } on FirebaseAuthException catch (e) {
       emit(AuthFailure(_firebaseMessage(e)));
     } catch (_) {
-      emit(const AuthFailure("Something went wrong."));
+      emit(const AuthFailure("authError"));
     }
   }
 
@@ -41,7 +43,7 @@ class AuthCubit extends Cubit<AuthState> {
     } on FirebaseAuthException catch (e) {
       emit(AuthFailure(_firebaseMessage(e)));
     } catch (_) {
-      emit(const AuthFailure("Something went wrong."));
+      emit(const AuthFailure("authError"));
     }
   }
 
@@ -51,36 +53,36 @@ class AuthCubit extends Cubit<AuthState> {
 
       emit(AuthInitial());
     } catch (_) {
-      emit(const AuthFailure("Failed to sign out."));
+      emit(const AuthFailure("authError"));
     }
   }
 
   String _firebaseMessage(FirebaseAuthException e) {
     switch (e.code) {
       case 'email-already-in-use':
-        return 'This email is already registered.';
+        return 'authEmailExists';
 
       case 'invalid-email':
-        return 'Please enter a valid email address.';
+        return 'validEmail';
 
       case 'weak-password':
-        return 'Password should be at least 6 characters.';
+        return 'weakPassword';
 
       case 'user-not-found':
-        return 'No account found with this email.';
+        return 'authUserMissing';
 
       case 'wrong-password':
       case 'invalid-credential':
-        return 'Incorrect email or password.';
+        return 'authCredentialsInvalid';
 
       case 'too-many-requests':
-        return 'Too many attempts. Please try again later.';
+        return 'authTooManyAttempts';
 
       case 'network-request-failed':
-        return 'Please check your internet connection.';
+        return 'authNetworkError';
 
       default:
-        return e.message ?? 'Authentication failed.';
+        return 'authError';
     }
   }
 }
