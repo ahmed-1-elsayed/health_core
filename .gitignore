@@ -52,3 +52,5 @@ design/
 android/key.properties
 *.jks
 *.keystore
+
+RELEASE_CHECK.md
